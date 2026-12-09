@@ -1,7 +1,7 @@
 set_property -dict {PACKAGE_PIN B17 IOSTANDARD LVCMOS33} [get_ports PPS_IN_EXT]
 # set_property -dict {PACKAGE_PIN B15 IOSTANDARD LVCMOS33} [get_ports PPS_IN_INT]
 
-set_property -dict {PACKAGE_PIN J20 IOSTANDARD LVDS_25} [get_ports codec_main_clk_p]
+set_property -dict {PACKAGE_PIN J20 IOSTANDARD LVDS_25 DIFF_TERM TRUE} [get_ports codec_main_clk_p]
 set_property -dict {PACKAGE_PIN J21 IOSTANDARD LVDS_25} [get_ports codec_main_clk_n]
 
 set_property -dict {PACKAGE_PIN A16 IOSTANDARD LVCMOS33} [get_ports pll_ce]
@@ -170,9 +170,69 @@ set_property -dict {PACKAGE_PIN A19 IOSTANDARD LVCMOS33} [get_ports tx_enable1]
 set_property -dict {PACKAGE_PIN F20 IOSTANDARD LVCMOS33} [get_ports tx_enable2]
 
 
-# IFCLK is 100 MHz GPIF clock
-create_clock -period 10.000 -name IFCLK [get_ports IFCLK]
+# GPIF interface timing.
+#
+# The PCB routes the FX3 data/address/control bus at 1122 mil.  From the
+# stackup, the signal layers use PP-006 with Dk approximately 4.1:
+#   delay/in = 84.72 ps * sqrt(4.1) = 171.5 ps
+#   1122 mil = 1.122 in -> approximately 192 ps.
+# The absolute clock/data delay largely cancels for this equal-length bus.
+# Reserve 50 ps for layer, via, Dk and manufacturing variation instead of
+# assuming perfect electrical equality from equal physical length.
+set gpif_bus_length_mil 1122.0
+set gpif_dielectric_constant 4.1
+set gpif_skew 0.050
+
+# IFCLK is forwarded by ODDR_U. Describe it as a generated clock so that the
+# FX3 source-synchronous paths remain related to the internal 100 MHz clock.
+create_generated_clock -name IFCLK \
+    -source [get_pins gen_clks/inst/mmcm_adv_inst/CLKOUT1] \
+    -divide_by 1 -invert [get_ports IFCLK]
+
+# Match the original B200 drive policy as closely as 7-series Vivado permits.
+# The ISE design used 2 mA, but Vivado only supports 4 mA as the minimum for
+# LVCMOS18. The converted XDC had omitted DRIVE entirely, leaving the bus at
+# the default 12 mA.
+set_property DRIVE 4 [get_ports {GPIF_D[*]}]
+set_property DRIVE 4 [get_ports {GPIF_CTL0 GPIF_CTL1 GPIF_CTL2 GPIF_CTL3 GPIF_CTL7 GPIF_CTL11 GPIF_CTL12}]
+set_property DRIVE 8 [get_ports IFCLK]
+
+# FPGA -> FX3 write path. CYUSB301X synchronous mode requires 2.0 ns setup
+# and 0.5 ns hold for data/control.
+set_output_delay -clock [get_clocks IFCLK] \
+    -max [expr {2.000 + $gpif_skew}] \
+    [get_ports {GPIF_D[*] GPIF_CTL0 GPIF_CTL1 GPIF_CTL2 GPIF_CTL3 GPIF_CTL7 GPIF_CTL11 GPIF_CTL12}]
+set_output_delay -clock [get_clocks IFCLK] \
+    -min [expr {-0.500 + $gpif_skew}] \
+    [get_ports {GPIF_D[*] GPIF_CTL0 GPIF_CTL1 GPIF_CTL2 GPIF_CTL3 GPIF_CTL7 GPIF_CTL11 GPIF_CTL12}]
+
+# FX3 -> FPGA read path. Data can arrive up to 7 ns after PCLK, while the
+# ready/watermark control outputs can arrive up to 8 ns after PCLK. The RTL
+# samples the bus two synchronizer stages after starting SLRD, so use a
+# two-cycle setup relationship and the corresponding one-cycle hold edge.
+set_input_delay -clock [get_clocks IFCLK] \
+    -max [expr {7.000 + $gpif_skew}] [get_ports {GPIF_D[*]}]
+set_input_delay -clock [get_clocks IFCLK] \
+    -min [expr {2.000 + $gpif_skew}] [get_ports {GPIF_D[*]}]
+set_input_delay -clock [get_clocks IFCLK] \
+    -max [expr {8.000 + $gpif_skew}] [get_ports {GPIF_CTL4 GPIF_CTL5}]
+set_input_delay -clock [get_clocks IFCLK] \
+    -min [expr {0.000 + $gpif_skew}] [get_ports {GPIF_CTL4 GPIF_CTL5}]
+
+set_multicycle_path 2 -setup \
+    -from [get_clocks IFCLK] -to [get_clocks CLK_OUT2_100_gpif_b200_clk_gen]
+set_multicycle_path 1 -hold \
+    -from [get_clocks IFCLK] -to [get_clocks CLK_OUT2_100_gpif_b200_clk_gen]
+
 create_clock -period 16.276 -name codec_data_clk_p [get_ports codec_data_clk_p]
+
+# codec_data_clk_p and rx_clk_mimo_bufr are the two inputs of the radio_clk
+# BUFGMUX. SISO selects codec_data_clk_p; MIMO selects the BUFR divide-by-2
+# output. They cannot both drive the downstream logic at the same time, so
+# paths between these clock domains are not physically realizable.
+set_clock_groups -logically_exclusive \
+    -group [get_clocks codec_data_clk_p] \
+    -group [get_clocks -of_objects [get_pins b200_io_i0/BUFR_inst/O]]
 
 set_false_path -from [get_clocks -of_objects [get_pins gen_clks/inst/mmcm_adv_inst/CLKOUT1]] -to [get_clocks codec_data_clk_p]
 set_false_path -from [get_clocks -of_objects [get_pins gen_clks/inst/mmcm_adv_inst/CLKOUT1]] -to [get_clocks -of_objects [get_pins b200_io_i0/BUFR_inst/O]]

@@ -2,8 +2,8 @@
 title: USRP-B210-Artix-7-AD9361 Quick Start Guide
 product: USRP-B210-Artix-7-AD9361
 doc_id: OSSDRLAB-USRP-B210-Artix-7-AD9361-QSG
-version: 1.0
-date: 2026-11-12
+version: 1.1
+date: 2026-12-08
 repo: https://github.com/OpenSourceSDRLab/USRP-B210-Artix-7-AD9361
 ---
 
@@ -14,7 +14,7 @@ repo: https://github.com/OpenSourceSDRLab/USRP-B210-Artix-7-AD9361
 
 | Product | Document | Version | Date |
 |---|---|---|---|
-| USRP-B210-Artix-7-AD9361 | OSSDRLAB-USRP-B210-Artix-7-AD9361-QSG | 1.0 | 2026-11-12 |
+| USRP-B210-Artix-7-AD9361 | OSSDRLAB-USRP-B210-Artix-7-AD9361-QSG | 1.1 | 2026-12-08 |
 <!-- /ossl:header -->
 
 ## 1. Overview
@@ -39,7 +39,7 @@ Differences in use compared with the original USRP B210:
 | UHD driver | from Ettus Research: <https://files.ettus.com/binaries/uhd/latest_release/> (Windows installer), or the `uhd-host` package on Ubuntu |
 | WinUSB driver (Windows only, if needed) | from Ettus Research: <https://files.ettus.com/binaries/misc/erllc_uhd_winusb_driver.zip> |
 | `libusb-1.0.dll` (Windows only, if UHD reports it missing) | from the libusb project (64-bit Windows binaries) |
-| FPGA image for your FPGA version | `USRP-B210-Artix-7-AD9361_XC7A75T_FPGA-image_Vivado2024.1.zip` or `USRP-B210-Artix-7-AD9361_XC7A200T_FPGA-image_Vivado2024.1.zip` from the [Releases](../../../releases) page |
+| FPGA image for your FPGA version | `USRP-B210-Artix-7-AD9361_XC7A75T_FPGA-image_v2.0.zip` or `USRP-B210-Artix-7-AD9361_XC7A200T_FPGA-image_v2.0.zip` from the [Releases](../../../releases) page (latest release) |
 
 ## 3. Connectors and indicators
 
@@ -131,7 +131,7 @@ Step-by-step instructions for these applications are in the user manual on our b
 
 | Path | Contents |
 |---|---|
-| `fpga/XC7A75T/B210_Project_Firmwire.xpr` | Vivado 2024.1 project for the XC7A75T version, target `xc7a75tfgg484-2`, top module `b200` |
+| `fpga/XC7A75T/B210_Project_Firmwire.xpr` | Vivado 2024.1 project for the XC7A75T version, target `xc7a75tfgg484-1`, top module `b200` |
 | `fpga/XC7A200T/B210_Project_Firmwire.xpr` | Vivado 2024.1 project for the XC7A200T version, target `xc7a200tfbg484-1`, top module `b200` |
 | `fpga/<version>/lib/`, `fpga/<version>/top/b200/` | Ettus Research USRP FPGA sources (UHD v4.9.0.0) with the board changes listed in `NOTICE.md`, board constraints `b210.xdc` and halfband filter netlists |
 | `fpga/<version>/B210_Project_Firmwire.srcs/` | Xilinx IP configurations (clocking wizard, FIFOs) |

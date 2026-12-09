@@ -2,7 +2,7 @@
 
 This repository and its release files contain work by OpenSourceSDRLab together with third-party work. The Apache License 2.0 in [LICENSE](LICENSE) applies **only** to the files created by OpenSourceSDRLab:
 
-- `docs/`, `hardware/`, `images/`, `README.md`, `NOTICE.md`
+- `docs/`, `hardware/`, `images/`, `README.md`, `NOTICE.md`, `CHANGELOG.md`
 - in `fpga/XC7A75T/` and `fpga/XC7A200T/`:
   - `top/b200/b210.xdc` (pin and timing constraints for this board)
   - `top/b200/Define.vh`

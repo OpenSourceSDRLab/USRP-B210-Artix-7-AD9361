@@ -46,6 +46,7 @@ The full steps are in the **[Quick Start Guide](docs/Quick-Start-Guide.md)** ([P
 | `fpga/XC7A200T/` | The same for the XC7A200T version |
 | `docs/` | Quick Start Guide (Markdown and PDF) |
 | `images/` | Product photos |
+| `CHANGELOG.md` | Changes between FPGA image versions |
 
 ## Downloads (Releases)
 
@@ -53,9 +54,11 @@ Prebuilt files are attached to the [Releases](../../releases) page instead of be
 
 | File | Contents |
 |---|---|
-| `USRP-B210-Artix-7-AD9361_XC7A75T_FPGA-image_Vivado2024.1.zip` | `usrp_b210_fpga.bin` for the XC7A75T version (built 2026-06-26 from `fpga/XC7A75T/`) |
-| `USRP-B210-Artix-7-AD9361_XC7A200T_FPGA-image_Vivado2024.1.zip` | `usrp_b210_fpga.bin` for the XC7A200T version (built 2026-06-26 from `fpga/XC7A200T/`) |
+| `USRP-B210-Artix-7-AD9361_XC7A75T_FPGA-image_v2.0.zip` | `usrp_b210_fpga.bin` and `b200.bit` for the XC7A75T version (v2.0, built 2026-12-01 from `fpga/XC7A75T/`) |
+| `USRP-B210-Artix-7-AD9361_XC7A200T_FPGA-image_v2.0.zip` | `usrp_b210_fpga.bin` and `b200.bit` for the XC7A200T version (v2.0, built 2026-12-01 from `fpga/XC7A200T/`) |
 | `SHA256SUMS.txt` | SHA-256 checksums of the files above |
+
+What changed in each version: [CHANGELOG.md](CHANGELOG.md). Earlier images stay available on their own release pages.
 
 Check a download with `shasum -a 256 -c SHA256SUMS.txt` (macOS / Linux) or `certutil -hashfile <file> SHA256` (Windows).
 

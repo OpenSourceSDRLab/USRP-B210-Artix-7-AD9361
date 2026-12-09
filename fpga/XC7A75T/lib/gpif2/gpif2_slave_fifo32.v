@@ -64,7 +64,9 @@ module gpif2_slave_fifo32
     // These are double registered not for meta stability protection, but to make timing closure easier
     // since the first register is locked in the I/O pad.
     //
-    reg fx3_ready, fx3_ready1, fx3_wmark, fx3_wmark1;
+    (* IOB = "TRUE" *) reg fx3_ready;
+    (* IOB = "TRUE" *) reg fx3_wmark;
+    reg fx3_ready1, fx3_wmark1;
     always @(posedge gpif_clk) fx3_ready <= gpif_ctl[0];
     always @(posedge gpif_clk) fx3_wmark <= gpif_ctl[1];
     always @(posedge gpif_clk) fx3_ready1 <= fx3_ready;
@@ -73,7 +75,8 @@ module gpif2_slave_fifo32
     //
     // GPIF input and output data lines, tristate
     //
-    reg [31:0] gpif_data_in, gpif_data_out;
+    (* IOB = "TRUE" *) reg [31:0] gpif_data_in;
+    (* IOB = "TRUE" *) reg [31:0] gpif_data_out;
 
     always @(posedge gpif_clk)
       if (~slrd2)

@@ -192,8 +192,11 @@ module b200 (
         .Q(IFCLK),   // 1-bit DDR output data
         .C(gpif_clk), // 1-bit clock input
         .CE(1'b1),      // 1-bit clock enable input
-        .D1(1'b1),      // 1-bit data input (associated with C0)
-        .D2(1'b0),      // 1-bit data input (associated with C1)
+        // The GPIF data/control registers launch on the rising edge. Forward
+        // IFCLK with the opposite cycle polarity so the FX3 samples them near
+        // the middle of their valid window instead of on the launch edge.
+        .D1(1'b0),      // 1-bit data input (associated with C0)
+        .D2(1'b1),      // 1-bit data input (associated with C1)
         .R(1'b0),       // 1-bit reset input
         .S(1'b0)        // 1-bit set input
     );
@@ -332,7 +335,7 @@ module b200 (
       .fe0_gpio_out(radio0_gpio), .fe1_gpio_out(radio1_gpio),
       .fp_gpio_in(fp_gpio_in), .fp_gpio_out(fp_gpio_out), .fp_gpio_ddr(fp_gpio_ddr),
    
-      .pps_int('d0), .pps_ext(PPS_IN_EXT),
+      .pps_int('d0), .pps_ext(~PPS_IN_EXT),
       // .rxd(gps_txd), .txd(gps_rxd),
       .pps(pps),
       .sclk(sclk), .sen(sen), .mosi(mosi), .miso(miso),
@@ -357,10 +360,11 @@ module b200 (
       );
       assign fp_gpio_in[9:8] = 2'b00;
    `else
-      gpio_atr_io #(.WIDTH(10)) gpio_atr_io_inst (  // B210 no UART
-         .clk(radio_clk), .gpio_pins({FPGA_RXD0, FPGA_TXD0, fp_gpio}),
-         .gpio_ddr(fp_gpio_ddr), .gpio_out(fp_gpio_out), .gpio_in(fp_gpio_in)
+      gpio_atr_io #(.WIDTH(8)) gpio_atr_io_inst (  // B210 no UART
+         .clk(radio_clk), .gpio_pins({fp_gpio}),
+         .gpio_ddr(fp_gpio_ddr[7:0]), .gpio_out(fp_gpio_out[7:0]), .gpio_in(fp_gpio_in[7:0])
       );
+      assign fp_gpio_in[9:8] = 2'b00;
    `endif
 `else
    `ifdef DEBUG_UART
@@ -400,7 +404,7 @@ module b200 (
    // assign debug = 0;
    assign LED_STATUS = 'd1;
    assign LED_CLK_R  = 'd0;
-   assign LED_CLK_G  = ~pps;
+   assign LED_CLK_G  = pps;
    assign LED_USER_G = 'd0;
    assign LED_USER_R = pll_lock; 
 
